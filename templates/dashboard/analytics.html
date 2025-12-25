@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h2>📊 Analytics & Insights</h2>
+    <button class="btn btn-outline-secondary" onclick="window.print()">🖨️ Imprimer le Rapport</button>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="row">
+    <!-- Skills Bar Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top 10 Compétences</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="skillsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profiles Pie Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Répartition des Profils</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="profilesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div class="row">
+    <!-- Interviews Doughnut -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Types d'Entretiens</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="interviewsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Skills Chart
+    const ctxSkills = document.getElementById('skillsChart').getContext('2d');
+    new Chart(ctxSkills, {
+        type: 'bar',
+        data: {
+            labels: {{ skills_labels| safe }},
+        datasets: [{
+            label: 'Fréquence',
+            data: {{ skills_data| safe }},
+        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+            }]
+        },
+        options: {
+        indexAxis: 'y',
+        scales: { x: { beginAtZero: true } }
+    }
+    });
+
+    // 2. Profiles Chart
+    const ctxProfs = document.getElementById('profilesChart').getContext('2d');
+    new Chart(ctxProfs, {
+        type: 'doughnut',
+        data: {
+            labels: {{ prof_labels| safe }},
+        datasets: [{
+            data: {{ prof_data| safe }},
+        backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b']
+            }]
+        }
+    });
+
+    // 3. Interviews Chart
+    const ctxInterviews = document.getElementById('interviewsChart').getContext('2d');
+    new Chart(ctxInterviews, {
+        type: 'pie',
+        data: {
+            labels: {{ type_labels| safe }},
+        datasets: [{
+            data: {{ type_data| safe }},
+        backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffce56']
+            }]
+        }
+    });
+</script>
+{% endblock %}

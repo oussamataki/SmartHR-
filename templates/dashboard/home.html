@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Tableau de Bord</h2>
+    <div>
+        <a href="{% url 'upload_cv' %}" class="btn btn-primary">Nouveau CV</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Candidats</h5>
+                <p class="card-text display-4">{{ total_candidates }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Favoris</h5>
+                <p class="card-text display-4">{{ favorites }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Entretiens Planifiés</h5>
+                <p class="card-text display-4">{{ planned_interviews }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Derniers Candidats Ajoutés</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for c in recent_candidates %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ c.first_name }} {{ c.last_name }}</strong>
+                        <br><small class="text-muted">{{ c.profile|default:"Profil inconnu" }}</small>
+                    </div>
+                    <a href="{{ c.cv_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir CV</a>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Aucune donnée</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Entretiens à Venir</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for i in upcoming_interviews %}
+                <li class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ i.candidate.first_name }} {{ i.candidate.last_name }}</h6>
+                        <small class="text-primary">{{ i.date_time|date:"d M H:i" }}</small>
+                    </div>
+                    <p class="mb-1 text-muted small">{{ i.get_interview_type_display }}</p>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Aucun entretien prévu</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

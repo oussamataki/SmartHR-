@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Upload CV{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4">Ajouter des Candidats</h2>
+
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="display-1 text-primary mb-3">📄</div>
+                    <h4>Déposer vos CVs ici</h4>
+                    <p class="text-muted">Analyse OCR et classification automatique (PDF, JPG, PNG)</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <input type="file" name="cv_file" class="form-control form-control-lg"
+                            accept=".pdf,.png,.jpg,.jpeg" required multiple>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Lancer l'analyse</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

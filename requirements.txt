@@ -1,0 +1,8 @@
+Django>=4.2
+pytesseract
+pillow
+opencv-python
+spacy
+scikit-learn
+numpy
+pandas

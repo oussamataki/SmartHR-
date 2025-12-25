@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Planifier Entretien{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4">Nouvel Entretien</h2>
+        <form method="post" class="card shadow p-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Candidat</label>
+                <select name="candidate" class="form-select" required>
+                    {% for c in candidates %}
+                    <option value="{{ c.id }}">{{ c.first_name }} {{ c.last_name }} ({{ c.profile }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Type</label>
+                <select name="type" class="form-select">
+                    <option value="RH">RH</option>
+                    <option value="TECH">Technique</option>
+                    <option value="FINAL">Final</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Date & Heure</label>
+                <input type="datetime-local" name="date_time" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea name="message" class="form-control" rows="3">Bonjour, ...</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Planifier</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

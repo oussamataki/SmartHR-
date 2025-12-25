@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Candidats{% endblock %}
+
+{% block scripts %}
+<script>
+    function generateMeetLink() {
+        const chars = "abcdefghijklmnopqrstuvwxyz";
+        let part1 = "";
+        let part2 = "";
+        let part3 = "";
+        for (let i = 0; i < 3; i++) part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        for (let i = 0; i < 4; i++) part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+        for (let i = 0; i < 3; i++) part3 += chars.charAt(Math.floor(Math.random() * chars.length));
+        return `https://meet.google.com/${part1}-${part2}-${part3}`;
+    }
+
+    function toggleLocation(select, id) {
+        var label = document.getElementById('locLabel' + id);
+        var input = document.getElementById('locInput' + id);
+
+        if (select.value === 'REMOTE') {
+            label.innerText = "Lien Google Meet / Teams";
+            // Generate a fresh random link
+            input.value = generateMeetLink();
+        } else {
+            label.innerText = "Adresse du Bureau";
+            input.value = "Tour Défense Plaza, 92000 Nanterre, 2ème étage";
+        }
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h2>Dossier Candidats</h2>
+    <form class="d-flex w-50">
+        <input class="form-control me-2" type="search" name="q"
+            placeholder="Recherche intelligente (ex: Développeur Python Senior)" value="{{ query|default:'' }}">
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+            <tr>
+                <th width="10%">Match</th>
+                <th width="20%">Candidat</th>
+                <th width="15%">Profil</th>
+                <th width="25%">Compétences</th>
+                <th width="30%" class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in candidates %}
+            <tr>
+                <td>
+                    {% if c.ml_score > 0 %}
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success me-1">{{ c.ml_score|floatformat:0 }}%</span>
+                    </div>
+                    {% else %}
+                    <span class="text-muted small">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ c.first_name }} {{ c.last_name }}
+                                {% if c.is_favorite %}<span class="text-warning">⭐</span>{% endif %}
+                            </div>
+                            <small class="text-muted">{{ c.email }}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge bg-light text-dark border">{{ c.profile|default:"Inconnu" }}</span>
+                </td>
+                <td>
+                    <small class="text-muted">{{ c.skills|truncatechars:60 }}</small>
+                </td>
+                <td class="text-end">
+                    <div class="btn-group">
+                        <a href="{% url 'toggle_favorite' c.id %}" class="btn btn-sm btn-outline-warning"
+                            title="Favori">⭐</a>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#scheduleModal{{ c.id }}" title="Planifier">📅</button>
+                        <a href="{{ c.cv_file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary"
+                            title="Voir CV">👁️</a>
+                        <a href="{% url 'delete_candidate' c.id %}" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Confirmer suppression ?')" title="Supprimer">🗑️</a>
+                    </div>
+
+                    <!-- Modal -->
+                    <div class="modal fade text-start" id="scheduleModal{{ c.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form action="{% url 'schedule_interview' %}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="candidate" value="{{ c.id }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Planifier Entretien</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Candidat: <strong>{{ c.first_name }} {{ c.last_name }}</strong></p>
+                                        <div class="mb-3">
+                                            <label class="form-label">Type d'entretien</label>
+                                            <select name="type" class="form-select">
+                                                <option value="RH">Ressources Humaines</option>
+                                                <option value="TECH">Technique</option>
+                                                <option value="BOTH">RH + Technique</option>
+                                                <option value="FINAL">Final / Offre</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Format</label>
+                                            <select name="mode" class="form-select" id="modeSelect{{ c.id }}"
+                                                onchange="toggleLocation(this, '{{ c.id }}')">
+                                                <option value="REMOTE">Distanciel (Visio)</option>
+                                                <option value="ONSITE">Présentiel</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" id="locLabel{{ c.id }}">Lien Google Meet /
+                                                Teams</label>
+                                            <input type="text" name="location_detail" class="form-control"
+                                                value="https://meet.google.com/abc-defg-hij" id="locInput{{ c.id }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Date et Heure</label>
+                                            <input type="datetime-local" name="date_time" class="form-control" required>
+                                        </div>
+                                        <div class="alert alert-info small">
+                                            Un email professionnel sera généré et envoyé automatiquement au candidat.
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-primary">Valider</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-5 text-muted">Aucu candidat trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

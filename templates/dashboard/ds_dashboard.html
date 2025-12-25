@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Data Science Lab{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h2>🧪 Data Science Lab</h2>
+    <div class="btn-group">
+        <button class="btn btn-primary" onclick="window.location.reload()">🔄 Relancer les algo</button>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Cette page présente les résultats expérimentaux des modèles d'IA développés.
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 1: MODEL EVALUATION                -->
+<!-- ========================================== -->
+<div class="row mb-2">
+    <div class="col-12">
+        <h4 class="text-gray-800 border-bottom pb-2">1. Évaluation (Test Set)</h4>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- BASELINE -->
+    <div class="col-md-6">
+        <div class="card shadow border-left-secondary h-100">
+            <div class="card-header bg-gray-100 font-weight-bold text-secondary">Approche Naïve</div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-3">
+                        <div class="small text-gray-500">Accuracy</div>
+                        <div class="h5">{{ eval_baseline.accuracy }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">Precision</div>
+                        <div class="h5">{{ eval_baseline.precision }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">Recall</div>
+                        <div class="h5">{{ eval_baseline.recall }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">F1</div>
+                        <div class="h5">{{ eval_baseline.f1 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ML -->
+    <div class="col-md-6">
+        <div class="card shadow border-left-primary h-100">
+            <div class="card-header bg-primary text-white font-weight-bold">Approche IA (TF-IDF)</div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-3">
+                        <div class="small text-gray-500">Accuracy</div>
+                        <div class="h5 text-primary">{{ eval_ml.accuracy }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">Precision</div>
+                        <div class="h5 text-primary">{{ eval_ml.precision }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">Recall</div>
+                        <div class="h5 text-primary">{{ eval_ml.recall }}</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="small text-gray-500">F1</div>
+                        <div class="h5 text-primary">{{ eval_ml.f1 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 2: CLUSTERING                      -->
+<!-- ========================================== -->
+<div class="row mb-2">
+    <div class="col-12">
+        <h4 class="text-gray-800 border-bottom pb-2">2. Segmentation (K-Means)</h4>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">Répartition</h6>
+            </div>
+            <div class="card-body"><canvas id="clusterChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow mb-4 h-100">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">Mots-clés</h6>
+            </div>
+            <div class="card-body">
+                {% for cid, keywords in cluster_keywords.items %}
+                <div class="mb-3">
+                    <span class="badge badge-info p-2">Groupe {{ cid|add:"1" }}</span>
+                    <span class="text-muted small ml-2">{% for k in keywords %}{{ k }}, {% endfor %}...</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 3: DEMO                            -->
+<!-- ========================================== -->
+{% if demo_comparison %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="text-gray-800 border-bottom pb-2">3. Démo Live</h4>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow border-left-warning h-100">
+            <div class="card-body">
+                <p><strong>Candidat :</strong> {{ demo_comparison.candidate }}</p>
+                <p><strong>Offre :</strong> {{ demo_comparison.job_text }}</p>
+                <div class="progress mt-3" style="height: 30px;">
+                    <div class="progress-bar bg-secondary" style="width: {{ demo_comparison.score_base }}%">Base: {{
+                        demo_comparison.score_base }}%</div>
+                    <div class="progress-bar bg-primary" style="width: {{ demo_comparison.score_ml }}%">IA: {{
+                        demo_comparison.score_ml }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctxCluster = document.getElementById('clusterChart').getContext('2d');
+    new Chart(ctxCluster, {
+        type: 'bar',
+        data: {
+            labels: ['Groupe 1', 'Groupe 2', 'Groupe 3'],
+            datasets: [{
+                label: 'Candidats',
+                data: {{ cluster_counts| safe }
+    },
+        backgroundColor: ['#36b9cc', '#4e73df', '#858796']
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+</script>
+{% endblock %}

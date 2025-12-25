@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Postes Ouverts{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h2>Postes Ouverts</h2>
+    <a href="{% url 'job_create' %}" class="btn btn-primary">➕ Créer un Poste</a>
+</div>
+
+<div class="row">
+    {% for job in jobs %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm hover-shadow">
+            <div class="card-body">
+                <h5 class="card-title text-primary">{{ job.title }}</h5>
+                <p class="card-text text-muted">{{ job.description|truncatechars:100 }}</p>
+                <div class="mb-3">
+                    {% for skill in job.skills_required|make_list %}
+                    {% if skill != ',' and skill != ' ' %}
+                    <!-- Simple trick, better handled in backend split -->
+                    {% endif %}
+                    {% endfor %}
+                    <span class="badge bg-light text-dark">{{ job.skills_required }}</span>
+                </div>
+                <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-primary">
+                    Voir Recommendations AI 🤖
+                </a>
+            </div>
+            <div class="card-footer text-muted small d-flex justify-content-between align-items-center">
+                <span>{{ job.created_at|date:"d/m/Y" }}</span>
+                <div>
+                    <a href="{% url 'job_edit' job.id %}" class="btn btn-sm btn-link text-warning p-0 me-2">Modifier</a>
+                    <a href="{% url 'job_delete' job.id %}" class="btn btn-sm btn-link text-danger p-0"
+                        onclick="return confirm('Confirmer suppression ?')">Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">
+        <p>Aucun poste ouvert pour le moment.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

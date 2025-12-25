@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau Poste{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Créer un Nouveau Poste</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Intitulé du Poste</label>
+                        <input type="text" name="title" class="form-control" placeholder="Ex: Data Scientist Senior"
+                            required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Compétences Requises</label>
+                        <input type="text" name="skills" class="form-control"
+                            placeholder="Ex: Python, Django, Machine Learning, SQL" required>
+                        <div class="form-text">Séparez les compétences par des virgules. Important pour l'IA !</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description du Poste</label>
+                        <textarea name="description" class="form-control" rows="5"
+                            placeholder="Décrivez les missions et responsabilités..." required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'job_list' %}" class="btn btn-secondary me-2">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer & Lancer l'IA</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

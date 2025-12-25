@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Liste des Entretiens{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <h2>Entretiens Planifiés</h2>
+    <div>
+        <a href="{% url 'calendar_view' %}" class="btn btn-outline-primary me-2">📅 Vue Calendrier</a>
+        <a href="{% url 'candidate_list' %}" class="btn btn-primary">➕ Planifier</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+            <tr>
+                <th>Date & Heure</th>
+                <th>Candidat</th>
+                <th>Type</th>
+                <th>Format</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in interviews %}
+            <tr>
+                <td>
+                    <div class="fw-bold">{{ i.date_time|date:"d M Y" }}</div>
+                    <small class="text-muted">{{ i.date_time|date:"H:i" }}</small>
+                </td>
+                <td>
+                    <div class="fw-bold">{{ i.candidate.first_name }} {{ i.candidate.last_name }}</div>
+                    <small class="text-muted">{{ i.candidate.email }}</small>
+                </td>
+                <td>
+                    <span class="badge bg-info text-dark">{{ i.get_interview_type_display }}</span>
+                </td>
+                <td>
+                    {% if i.mode == 'REMOTE' %}
+                    <span class="badge bg-secondary">💻 Visio</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">🏢 Présentiel</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'delete_interview' i.id %}" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Êtes-vous sûr de vouloir annuler cet entretien ? Un email sera envoyé au candidat.')">
+                        🗑️ Annuler
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-5 text-muted">Aucun entretien planifié.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

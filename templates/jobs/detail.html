@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title">{{ job.title }}</h3>
+                <h6 class="text-muted mb-3">Compétences : {{ job.skills_required }}</h6>
+                <p>{{ job.description|linebreaks }}</p>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'job_list' %}" class="btn btn-outline-secondary btn-sm">⬅ Retour</a>
+                    <div>
+                        <a href="{% url 'job_edit' job.id %}" class="btn btn-sm btn-outline-warning">🖊️ Modif</a>
+                        <a href="{% url 'job_delete' job.id %}" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Confirmer suppression ?')">🗑️ Suppr</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <h4 class="mb-3">🎯 Candidats Recommandés (IA)</h4>
+        <div class="alert alert-info small">
+            L'intelligence artificielle a analysé votre base de candidats pour trouver les meilleurs profils
+            correspondant à ce poste.
+        </div>
+
+        <div class="list-group">
+            {% for c in candidates %}
+            <div class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        {{ c.first_name }} {{ c.last_name }}
+                        {% if c.ml_score > 50 %}
+                        <span class="badge bg-success">Excellent Match {{ c.ml_score }}%</span>
+                        {% elif c.ml_score > 20 %}
+                        <span class="badge bg-warning text-dark">Bon Match {{ c.ml_score }}%</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ c.ml_score }}%</span>
+                        {% endif %}
+                    </h5>
+                    <small class="text-muted">{{ c.email }}</small>
+                </div>
+                <p class="mb-1 text-muted">{{ c.profile }}</p>
+                <small>Compétences: {{ c.skills|truncatechars:80 }}</small>
+
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#scheduleModal{{ c.id }}">
+                        Planifier Entretien
+                    </button>
+                    <a href="{{ c.cv_file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Voir CV</a>
+                </div>
+
+                <!-- INCLUDE MODAL from list.html or copy paste it? Copying for speed as include might need extraction -->
+                <!-- Copied minimal modal for scheduling -->
+                <div class="modal fade" id="scheduleModal{{ c.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form action="{% url 'schedule_interview' %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="candidate" value="{{ c.id }}">
+                                <input type="hidden" name="type" value="RH"> <!-- Default to RH for quick schedule -->
+                                <input type="hidden" name="mode" value="REMOTE">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Contacter {{ c.last_name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Voulez-vous inviter ce candidat pour le poste <strong>{{ job.title }}</strong> ?
+                                    </p>
+                                    <div class="mb-3">
+                                        <label>Date</label>
+                                        <input type="datetime-local" name="date_time" class="form-control" required>
+                                    </div>
+                                    <!-- Hidden logic for location defaulting -->
+                                    <input type="hidden" name="location_detail"
+                                        value="https://meet.google.com/new-meet-link">
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">Envoyer Invitation</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <h5>Aucun candidat pertinent trouvé.</h5>
+                <p class="text-muted">Essayez d'ajouter plus de mots-clés dans la description ou d'ajouter de nouveaux
+                    CVs.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
